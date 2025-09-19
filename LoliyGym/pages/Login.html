@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>تسجيل الدخول | Loliy Gym</title>
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css">
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+
+  <style>
+    :root{
+      --pink:#ff5c61;   
+      --red:#7b0a19;   
+      --bg:#f7f5f8;     
+      --dark:#1a1a1a;
+    }
+    *{box-sizing:border-box}
+    body{
+      font-family: "Tahoma", Arial, sans-serif;
+      background: linear-gradient(135deg,var(--red),var(--pink));
+      min-height:100vh; margin:0;
+      display:flex; align-items:center; justify-content:center;
+      padding:16px;
+    }
+    .login-box{
+      width:340px; max-width:95%;
+      background:#fff; padding:28px;
+      border-radius:16px;
+      box-shadow:0 18px 40px rgba(0,0,0,.12);
+      text-align:center; animation:fadeIn .5s ease;
+    }
+    .brand{
+      font-weight:800; margin:0 0 8px 0; color:var(--red);
+    }
+    .sub{margin:0 0 18px 0; color:#666; font-size:.95rem}
+    .form-control{
+      width:100%; padding:12px 12px;
+      border:1px solid #e4e4e4; border-radius:10px;
+      margin:8px 0; font-size:14px;
+    }
+    .btn{
+      width:100%; padding:12px; border:none; border-radius:10px;
+      cursor:pointer; font-size:15px;
+    }
+    .btn-primary{
+      background:var(--pink); color:#fff;
+    }
+    .btn-primary:hover{ background:var(--red); }
+    .muted{ color:#888; font-size:.9rem; margin-top:10px; }
+    .link{ color:var(--pink); cursor:pointer; font-weight:600; }
+    .actions{ display:flex; gap:8px; margin-top:8px; }
+    .btn-secondary{ background:#f2f2f2; color:#333; }
+    .btn-secondary:hover{ background:#e8e8e8; }
+
+    .modal{
+      display:none; position:fixed; inset:0;
+      background:rgba(0,0,0,.55);
+      display:flex; align-items:center; justify-content:center;
+      padding:16px; z-index:10;
+      animation:fadeIn .25s ease;
+    }
+    .modal-content{
+      width:380px; max-width:100%;
+      background:#fff; border-radius:16px;
+      padding:22px 20px 18px; position:relative;
+      box-shadow:0 16px 48px rgba(0,0,0,.25);
+      animation:slideDown .35s ease;
+      text-align:start;
+    }
+    .modal-title{ margin:0 0 10px; color:var(--red); }
+    .close{
+      position:absolute; top:10px; left:14px;
+      font-size:22px; color:#999; cursor:pointer;
+    }
+    .close:hover{ color:#333; }
+
+    @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+    @keyframes slideDown{from{transform:translateY(-18px);opacity:.0}to{transform:translateY(0);opacity:1}}
+  </style>
+</head>
+<body>
+
+  <div class="login-box">
+    <h1 class="brand">Loliy Gym</h1>
+    <p class="sub">تسجيل الدخول لحسابك</p>
+
+    <input class="form-control" type="email" id="email" placeholder="البريد الإلكتروني" required>
+    <input class="form-control" type="password" id="password" placeholder="كلمة المرور" minlength="6" required>
+
+    <button class="btn btn-primary" id="loginBtn">
+      <i class="fa-solid fa-right-to-bracket"></i> دخول
+    </button>
+    <div class="actions">
+      <button class="btn btn-secondary" id="backHomeBtn">
+        <i class="fa-solid fa-house"></i> الرئيسية
+      </button>
+      <button class="btn btn-secondary" id="forgotBtn">
+        <i class="fa-regular fa-envelope"></i> نسيت كلمة المرور
+      </button>
+    </div>
+
+    <p class="muted">لا تملكين حسابًا؟
+      <span class="link create-account"><i class="fa-solid fa-user-plus"></i> إنشاء حساب</span>
+    </p>
+  </div>
+
+  <div class="modal" id="registerModal">
+    <div class="modal-content">
+      <span class="close">&times;</span>
+      <h3 class="modal-title">إنشاء حساب جديد</h3>
+
+      <label>الاسم الكامل</label>
+      <input class="form-control" type="text" id="newName" placeholder="الاسم" required>
+
+      <label>البريد الإلكتروني</label>
+      <input class="form-control" type="email" id="newEmail" placeholder="example@mail.com" required>
+
+      <label>كلمة المرور (6 أحرف على الأقل)</label>
+      <input class="form-control" type="password" id="newPassword" minlength="6" placeholder="******" required>
+
+      <button class="btn btn-primary" id="registerBtn">تسجيل</button>
+      <button class="btn btn-secondary" id="backToLoginBtn">رجوع</button>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
+  <script>
+    $(function(){
+      toastr.options = { closeButton:true, progressBar:true, positionClass:"toast-top-center", timeOut:1800 };
+
+      $("#backHomeBtn").on("click", function(){ window.location.href = "../index.html"; });
+
+      $(".create-account").on("click", ()=> $("#registerModal").fadeIn());
+      $(".close, #backToLoginBtn").on("click", ()=> {
+        $("#registerModal").fadeOut();
+        $("#newName, #newEmail, #newPassword").val("");
+      });
+
+      $("#loginBtn").on("click", function(){
+        const email = $("#email").val().trim();
+        const pass  = $("#password").val();
+
+        const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+        if(!emailOk){ toastr.error("رجاءً أدخلي بريدًا إلكترونيًا صحيحًا"); return; }
+        if(!pass || pass.length < 6){ toastr.error("كلمة المرور يجب ألا تقل عن 6 أحرف"); return; }
+
+        toastr.success("تم تسجيل الدخول بنجاح");
+        setTimeout(()=> window.location.href = "../index.html", 800);
+      });
+
+      $("#registerBtn").on("click", function(){
+        const name = $("#newName").val().trim();
+        const email = $("#newEmail").val().trim();
+        const pass  = $("#newPassword").val();
+
+        const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+        if(!name){ toastr.error("أدخلي الاسم الكامل"); return; }
+        if(!emailOk){ toastr.error("بريد إلكتروني غير صالح"); return; }
+        if(!pass || pass.length < 6){ toastr.error("كلمة المرور 6 أحرف على الأقل"); return; }
+
+        toastr.success("تم إنشاء الحساب بنجاح ");
+        $("#registerModal").fadeOut();
+        $("#newName, #newEmail, #newPassword").val("");
+      });
+
+      $("#forgotBtn").on("click", function(){
+        toastr.info("تواصلي مع الإدارة لإعادة ضبط كلمة المرور.");
+      });
+    });
+  </script>
+</body>
+</html>
